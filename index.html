@@ -104,14 +104,17 @@
     padding:10px 2px 8px;scrollbar-width:none;
   }
   .pickStrip::-webkit-scrollbar{display:none}
-  .stripInner{display:flex;gap:9px;width:max-content;max-width:none}
-  .stripInner .tape{flex:0 0 auto;width:124px;padding:6px;border-radius:14px}
+  .stripInner{display:flex;align-items:stretch;gap:9px;width:max-content;max-width:none}
+  .stripInner .tape{flex:0 0 auto;width:124px;padding:6px;border-radius:14px;display:flex;flex-direction:column}
   .stripInner .tape .top{padding:0 1px 4px}
   .stripInner .tape .no{font-size:13px}
   .stripInner .tape .tag{font-size:9.5px;padding:3px 5px}
-  .stripInner .tape .label{padding:6px 7px 5px;border-radius:9px}
+  .stripInner .tape .label{padding:6px 7px 5px;border-radius:9px;flex:1 1 auto;display:flex;flex-direction:column}
   .stripInner .tape .win{display:none}
-  .stripInner .tape .name{font-size:12.5px;line-height:1.16;min-height:2.3em}
+  .stripInner .tape .name{
+    font-size:12.5px;line-height:1.16;min-height:2.32em;flex:1 1 auto;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
   .stripInner .tape .dur{font-size:10.5px}
 
   /* ---------- 이어 부르기 무대 ---------- */
