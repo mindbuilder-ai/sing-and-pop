@@ -73,6 +73,50 @@
     display:grid;gap:11px;
     grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
   }
+
+  /* ---------- 노래 고르기: 지금 곡 1개 + 눌렀을 때 한 줄 스크롤 바 ---------- */
+  .pickWrap{min-width:0;max-width:100%}
+  .nowBar{
+    display:flex;align-items:center;gap:10px;width:100%;min-width:0;max-width:100%;
+    font:inherit;color:var(--ink);text-align:left;cursor:pointer;
+    background:var(--card);border:2px solid var(--line);border-radius:18px;
+    padding:9px 13px;box-shadow:var(--shadow-s);
+    transition:box-shadow .15s ease, transform .1s ease;
+  }
+  .nowBar:active{transform:translateY(1px)}
+  .nowBar[aria-expanded="true"]{box-shadow:0 0 0 3px var(--ink), 0 4px 0 rgba(43,33,64,.12)}
+  .nbNo{
+    flex:none;font-family:'Jua',system-ui;font-size:17px;line-height:1;
+    color:#3d2a00;background:var(--lemon);border-radius:11px;padding:6px 9px;
+  }
+  .nbTxt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .nbTitle{display:block;font-family:'Jua',system-ui;font-size:16.5px;line-height:1.15;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nbSub{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nbDur{flex:none;font-size:12.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .nbCue{flex:none;font-size:11px;color:var(--ink2);transition:transform .18s ease}
+  .nowBar[aria-expanded="true"] .nbCue{transform:rotate(180deg)}
+
+  .pickStrip{
+    min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    padding:10px 2px 8px;scrollbar-width:none;
+  }
+  .pickStrip::-webkit-scrollbar{display:none}
+  .stripInner{display:flex;gap:9px;width:max-content;max-width:none}
+  .stripInner .tape{flex:0 0 auto;width:124px;padding:6px;border-radius:14px}
+  .stripInner .tape .top{padding:0 1px 4px}
+  .stripInner .tape .no{font-size:13px}
+  .stripInner .tape .tag{font-size:9.5px;padding:3px 5px}
+  .stripInner .tape .label{padding:6px 7px 5px;border-radius:9px}
+  .stripInner .tape .win{display:none}
+  .stripInner .tape .name{font-size:12.5px;line-height:1.16;min-height:2.3em}
+  .stripInner .tape .dur{font-size:10.5px}
+
+  /* ---------- 이어 부르기 무대 ---------- */
+  .stageCue{margin:2px 2px 12px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+  .stageCue b{color:var(--ink)}
   .tape{
     --c:var(--pink);
     display:block;width:100%;text-align:left;cursor:pointer;
@@ -370,6 +414,8 @@
     .wrap{padding:24px 26px 10px}
     .grid{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:13px}
     .tape .name{font-size:15.5px}
+    .stripInner .tape{width:132px}
+    .stripInner .tape .name{font-size:13px}
     .tape .win{height:26px}
     .stage{padding:22px 26px 24px}
     .row{max-width:680px;margin:0 auto;gap:12px}
@@ -424,16 +470,32 @@
 
 <div class="wrap">
   <header>
-    <div class="kicker">🎤 Kids English Chant · 16 Songs</div>
+    <div class="kicker">🎤 Kids English Chant · 12 Songs</div>
     <h1>Sing &amp; Pop<span>!</span></h1>
     <p class="sub">노래 고르고, <b>가사를 따라 부르고</b>, 슬라임 친구들과 이어 부르기</p>
   </header>
 
   <div class="secTitle">
     <h2>1. 노래 고르기</h2>
-    <em>탭하면 바로 재생돼요 · 16곡</em>
+    <em>지금 고른 노래를 한 번 더 누르면 12곡 목록이 열려요</em>
   </div>
-  <div class="grid" id="songGrid"></div>
+
+  <div class="pickWrap">
+    <button class="nowBar" id="pickToggle" type="button" aria-expanded="false" aria-controls="pickStrip"
+            aria-label="지금 고른 노래 · 눌러서 다른 노래 고르기">
+      <span class="nbNo" id="nbNo">01</span>
+      <span class="nbTxt">
+        <b class="nbTitle" id="nbTitle">The Number Rock</b>
+        <span class="nbSub" id="nbSub">6세 · 숫자 · 길게 누르지 말고 톡!</span>
+      </span>
+      <span class="nbDur" id="nbDur">1:40</span>
+      <span class="nbCue" id="nbCue" aria-hidden="true">▼</span>
+    </button>
+
+    <div class="pickStrip" id="pickStrip" hidden>
+      <div class="stripInner" id="songGrid" role="listbox" aria-label="노래 12곡"></div>
+    </div>
+  </div>
 
   <div class="secTitle">
     <h2>2. 무대 · 노래방 가사</h2>
@@ -493,7 +555,7 @@
     </div>
   </section>
 
-  <footer>노래 16곡과 가사는 이 화면 안에 들어 있어요 · 고른 노래·모은 별·발음 표시·곡별 싱크 조절값은 이 기기에 저장돼요</footer>
+  <footer>노래 12곡과 가사는 이 화면 안에 들어 있어요 · 고른 노래·모은 별·발음 표시·곡별 싱크 조절값은 이 기기에 저장돼요</footer>
 </div>
 
 <div class="player">
@@ -527,17 +589,13 @@
     {title:"Daddy's Taking Us to the Zoo", tags:["6세","동물"], file:"songs/03.m4a", sec:112.55},
     {title:"I Will (Mocca)",              tags:["잔잔한"],      file:"songs/04.m4a", sec:141.87},
     {title:"Solar System Song",           tags:["7세","과학"],  file:"songs/05.mp3", sec:173.87},
-    {title:"Daddy Daddy Dad",             tags:["아빠","동요"], file:"songs/06.mp3", sec:59.50},
-    {title:"If You're Happy (Fast)",      tags:["빠르게","율동"], file:"songs/07.mp3", sec:71.29},
-    {title:"Teddy Bear",                  tags:["동요","곰돌이"], file:"songs/08.mp3", sec:59.00},
-    {title:"The Wheels on the Bus",       tags:["율동","버스"], file:"songs/09.m4a", sec:158.00},
-    {title:"Open Shut Them",              tags:["반대말","손놀이"], file:"songs/10.m4a", sec:134.60},
-    {title:"Finger Family",               tags:["가족","손놀이"], file:"songs/11.m4a", sec:84.75},
-    {title:"We Wish You a Merry Christmas", tags:["크리스마스"], file:"songs/12.mp3", sec:90.90},
-    {title:"LOVE",                        tags:["단체곡"],      file:"songs/13.m4a", sec:157.55},
-    {title:"Top of the World",            tags:["율동","신나는"], file:"songs/14.m4a", sec:145.10},
-    {title:"My Dream",                    tags:["7세","꿈"],    file:"songs/15.m4a", sec:154.39},
-    {title:"Cha Cha Choo Choo",           tags:["5세","율동"],  file:"songs/16.m4a", sec:60.85}
+    {title:"Seasons Song",                tags:["계절","신나는"], file:"songs/06.m4a", sec:122.50},
+    {title:"Move and Add",                tags:["더하기","율동"], file:"songs/07.m4a", sec:236.55},
+    {title:"Months of the Year",          tags:["달","박수"],   file:"songs/08.m4a", sec:119.75},
+    {title:"LOVE",                        tags:["단체곡"],      file:"songs/09.m4a", sec:157.55},
+    {title:"Top of the World",            tags:["율동","신나는"], file:"songs/10.m4a", sec:145.10},
+    {title:"My Dream",                    tags:["7세","꿈"],    file:"songs/11.m4a", sec:154.39},
+    {title:"Cha Cha Choo Choo",           tags:["5세","율동"],  file:"songs/12.m4a", sec:60.85}
   ];
 
   var PALETTE = ["var(--pink)","var(--mint)","var(--lemon)","var(--grape)","var(--sky)","var(--peach)"];
@@ -556,6 +614,12 @@
 
   var audio    = document.getElementById("audio");
   var grid     = document.getElementById("songGrid");
+  var pickToggle = document.getElementById("pickToggle");
+  var pickStrip  = document.getElementById("pickStrip");
+  var nowNo      = document.getElementById("nbNo");
+  var nowTitleEl = document.getElementById("nbTitle");
+  var nowSubEl   = document.getElementById("nbSub");
+  var nowDurEl   = document.getElementById("nbDur");
   var friendRow= document.getElementById("friendRow");
   var nowSong  = document.getElementById("nowSong");
   var ringFg   = document.getElementById("ringFg");
@@ -622,7 +686,7 @@
         return '<i class="' + cls + '">' + t + '</i>';
       }).join("");
       html +=
-        '<button class="tape" data-i="' + i + '" style="--c:' + PALETTE[i % PALETTE.length] + '">' +
+        '<button class="tape" data-i="' + i + '" role="option" aria-selected="false" style="--c:' + PALETTE[i % PALETTE.length] + '">' +
           '<span class="top"><b class="no">' + String(i+1).padStart(2,"0") + '</b>' +
           '<span class="tags">' + tags + '</span></span>' +
           '<span class="label">' +
@@ -636,12 +700,50 @@
     grid.innerHTML = html;
   }
 
+  /* ---- 지금 곡 바 ↔ 한 줄 스크롤 목록 ---- */
+  var pickOpen = false;
+
+  function paintNow(){
+    var s = SONGS[sel];
+    if (!s) return;
+    nowNo.textContent = String(sel+1).padStart(2, "0");
+    nowTitleEl.textContent = s.title;
+    nowSubEl.textContent = s.tags.join(" · ");
+    nowDurEl.textContent = songLen(s);
+  }
+
+  function centerChip(i, smooth){
+    var chip = grid.children[i];
+    if (!chip) return;
+    try{
+      chip.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
+    }catch(e){
+      var left = chip.offsetLeft - (pickStrip.clientWidth - chip.offsetWidth) / 2;
+      pickStrip.scrollLeft = Math.max(0, left);
+    }
+  }
+
+  function openPicker(){
+    pickOpen = true;
+    pickStrip.hidden = false;
+    pickToggle.setAttribute("aria-expanded", "true");
+    centerChip(sel, false);
+  }
+
+  function closePicker(){
+    pickOpen = false;
+    pickStrip.hidden = true;
+    pickToggle.setAttribute("aria-expanded", "false");
+  }
+
   function syncTapes(){
     var cards = grid.children;
     for (var i = 0; i < cards.length; i++){
       cards[i].classList.toggle("sel", i === sel);
+      cards[i].setAttribute("aria-selected", i === sel ? "true" : "false");
       cards[i].classList.toggle("playing", i === nowIdx && !audio.paused && !audio.ended);
     }
+    paintNow();
   }
 
   /* ---- 재생 ---- */
@@ -1126,6 +1228,18 @@
     } else {
       loadSong(i, true);
     }
+    closePicker();
+  });
+
+  pickToggle.addEventListener("click", function(){
+    if (pickOpen) closePicker(); else openPicker();
+  });
+
+  /* 바깥을 누르면 목록을 닫는다 */
+  document.addEventListener("pointerdown", function(e){
+    if (!pickOpen) return;
+    if (pickToggle.contains(e.target) || pickStrip.contains(e.target)) return;
+    closePicker();
   });
 
   friendRow.addEventListener("click", function(e){
